@@ -28,22 +28,41 @@ class MongoClient:
             raise
         return configs
 
-    async def upsert_config(self, project: str, key: str, value: str) -> None:
-        """Upsert a single (project, key, value) document in MongoDB.
+    async def insert_config(self, project: str, key: str, value: str) -> bool:
+        """Insert a new (project, key, value) document if it does not exist.
 
-        Mongo is the source of truth — every write must land here so
-        the next `sync_from_remote` doesn't wipe the corresponding
-        MySQL row via `delete_stale`.
+        Returns False when the document already exists so callers can
+        reject duplicates without overwriting the existing value.
         """
         try:
-            await self._collection.update_one(
+            result = await self._collection.update_one(
                 {"project": project, "key": key},
-                {"$set": {"project": project, "key": key, "value": value}},
+                {"$setOnInsert": {"project": project, "key": key, "value": value}},
                 upsert=True,
             )
-            log.info("mongo upsert ok project=%s key=%s", project, key)
+            inserted = result.upserted_id is not None
+            log.info("mongo insert ok project=%s key=%s inserted=%s", project, key, inserted)
+            return inserted
         except Exception as e:
-            log.error("mongo upsert failed project=%s key=%s error=%s", project, key, e)
+            log.error("mongo insert failed project=%s key=%s error=%s", project, key, e)
+            raise
+
+    async def update_config(self, project: str, key: str, value: str) -> bool:
+        """Update an existing document without creating it.
+
+        Returns False when no matching document exists.
+        """
+        try:
+            result = await self._collection.update_one(
+                {"project": project, "key": key},
+                {"$set": {"value": value}},
+                upsert=False,
+            )
+            updated = result.matched_count > 0
+            log.info("mongo update ok project=%s key=%s updated=%s", project, key, updated)
+            return updated
+        except Exception as e:
+            log.error("mongo update failed project=%s key=%s error=%s", project, key, e)
             raise
 
     async def delete_config(self, project: str, key: str) -> None:

@@ -71,11 +71,14 @@ async def get_config(
 
 
 @router.post("/refresh", response_model=HealthResponse)
-async def refresh_cache(svc: ConfigService = Depends(get_config_service)):
+async def refresh_cache(
+    allow_empty: bool = False,
+    svc: ConfigService = Depends(get_config_service),
+):
     """Manually trigger a cache refresh."""
-    log.info("refresh cache triggered via api")
+    log.info("refresh cache triggered via api allow_empty=%s", allow_empty)
     try:
-        await svc.sync_from_remote()
+        await svc.sync_from_remote(allow_empty=allow_empty)
         return HealthResponse(
             status="refreshed",
             stats=await svc.get_stats(),

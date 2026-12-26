@@ -29,7 +29,10 @@ async def lifespan(app: FastAPI):
 
         with log_id_scope() as log_id:
             log.info("Startup sync starting log_id=%s", log_id)
-            await config_service.sync_from_remote()
+            try:
+                await config_service.sync_from_remote()
+            except Exception as e:
+                log.error("Startup sync failed, serving existing cache error=%s", e)
 
         scheduler = SyncScheduler(config_service, settings.sync_interval)
         scheduler.start()

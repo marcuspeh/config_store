@@ -1,7 +1,5 @@
 from typing import Optional, List, Tuple
 
-from tortoise.expressions import Q
-
 from app.database.models.config import ConfigModel
 
 
@@ -29,12 +27,16 @@ class ConfigRepository:
             await ConfigModel.all().delete()
             return
 
+        keep = set(current_keys)
+        rows = await ConfigModel.all().values("id", "project", "config_key")
+        stale_ids = [
+            row["id"]
+            for row in rows
+            if (row["project"], row["config_key"]) not in keep
+        ]
         batch_size = 500
-        for i in range(0, len(current_keys), batch_size):
-            batch = current_keys[i:i + batch_size]
-            conditions = [Q(project=p, config_key=k) for p, k in batch]
-            keep_conditions = Q(*conditions, join_type="OR")
-            await ConfigModel.filter(~keep_conditions).delete()
+        for i in range(0, len(stale_ids), batch_size):
+            await ConfigModel.filter(id__in=stale_ids[i:i + batch_size]).delete()
 
     async def get_value(self, project: str, config_key: str) -> Optional[str]:
         """Retrieve a single config value by (project, key)."""

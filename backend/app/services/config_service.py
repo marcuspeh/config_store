@@ -3,7 +3,11 @@ from typing import Optional
 from app.clients.mongo import MongoClient
 from app.config.settings import Settings, get_settings
 from app.core.models import CacheStats
-from app.database.repositories.config import ConfigNotFound, ConfigRepository
+from app.database.repositories.config import (
+    ConfigAlreadyExists,
+    ConfigNotFound,
+    ConfigRepository,
+)
 from app.logging_setup import client
 
 log = client()
@@ -22,8 +26,12 @@ class ConfigService:
         self._mongo = mongo or MongoClient(s.mongo_uri, s.mongo_db, s.mongo_collection)
         self._repo = repo or ConfigRepository()
 
-    async def sync_from_remote(self) -> None:
-        """Pull all configs from MongoDB and refresh the MySQL cache."""
+    async def sync_from_remote(self, allow_empty: bool = False) -> None:
+        """Pull all configs from MongoDB and refresh the MySQL cache.
+
+        An empty MongoDB result is treated as a likely misconfiguration
+        and will not wipe a non-empty cache unless `allow_empty` is True.
+        """
         try:
             mongo_configs = await self._mongo.fetch_all_configs()
 
@@ -40,6 +48,14 @@ class ConfigService:
                     seen.add((project, key))
                     upsert_data.append((project, key, value))
                     current_keys.append((project, key))
+
+            if not current_keys and not allow_empty:
+                cached = (await self._repo.stats()).get("cache_keys_total", 0)
+                if cached > 0:
+                    log.info(
+                        "sync skipped empty mongo response cached_keys=%s", cached
+                    )
+                    return
 
             if upsert_data:
                 await self._repo.upsert(upsert_data)
@@ -65,26 +81,42 @@ class ConfigService:
     async def create_config(
         self, project: str, key: str, value: str
     ) -> None:
-        """Create a new (project, key, value). Mongo first, then MySQL."""
+        """Create a new (project, key, value). Conflict checked before writing."""
         log.info("create config project=%s key=%s", project, key)
+        if await self._repo.get_value(project, key) is not None:
+            raise ConfigAlreadyExists(
+                f"Config already exists for project '{project}' and key '{key}'"
+            )
         try:
-            await self._mongo.upsert_config(project, key, value)
+            inserted = await self._mongo.insert_config(project, key, value)
         except Exception as e:
             log.error("create config mongo failed project=%s key=%s error=%s", project, key, e)
             raise
+        if not inserted:
+            raise ConfigAlreadyExists(
+                f"Config already exists for project '{project}' and key '{key}'"
+            )
         await self._repo.create(project, key, value)
         log.info("create config persisted project=%s key=%s", project, key)
 
     async def update_config(
         self, project: str, key: str, value: str
     ) -> None:
-        """Update an existing (project, key) value. Mongo first, then MySQL."""
+        """Update an existing (project, key) value. Missing checked before writing."""
         log.info("update config project=%s key=%s", project, key)
+        if await self._repo.get_value(project, key) is None:
+            raise ConfigNotFound(
+                f"Config not found for project '{project}' and key '{key}'"
+            )
         try:
-            await self._mongo.upsert_config(project, key, value)
+            updated = await self._mongo.update_config(project, key, value)
         except Exception as e:
             log.error("update config mongo failed project=%s key=%s error=%s", project, key, e)
             raise
+        if not updated:
+            raise ConfigNotFound(
+                f"Config not found for project '{project}' and key '{key}'"
+            )
         await self._repo.update(project, key, value)
         log.info("update config persisted project=%s key=%s", project, key)
 

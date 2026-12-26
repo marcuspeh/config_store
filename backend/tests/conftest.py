@@ -21,8 +21,11 @@ class MockMongoClient:
     async def fetch_all_configs(self):
         return []
 
-    async def upsert_config(self, project, key, value):
-        pass
+    async def insert_config(self, project, key, value):
+        return True
+
+    async def update_config(self, project, key, value):
+        return True
 
     async def delete_config(self, project, key):
         pass
@@ -81,7 +84,8 @@ def event_loop():
 def mock_mongo_client():
     mock = AsyncMock()
     mock.fetch_all_configs = AsyncMock(return_value=[])
-    mock.upsert_config = AsyncMock()
+    mock.insert_config = AsyncMock(return_value=True)
+    mock.update_config = AsyncMock(return_value=True)
     mock.delete_config = AsyncMock()
     mock.close = AsyncMock()
     return mock

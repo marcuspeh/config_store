@@ -3,7 +3,14 @@ import pytest
 from unittest.mock import patch
 
 from app.core.models import CacheStats
-from app.database.repositories.config import ConfigNotFound
+from unittest.mock import AsyncMock, MagicMock
+
+from app.database.models.config import ConfigModel
+from app.database.repositories.config import (
+    ConfigAlreadyExists,
+    ConfigNotFound,
+    ConfigRepository,
+)
 from app.services.config_service import ConfigService
 
 
@@ -33,6 +40,88 @@ class TestConfigService:
         mock_mongo_client.fetch_all_configs.assert_called_once()
         mock_config_repository.upsert.assert_not_called()
         mock_config_repository.delete_stale.assert_called_once_with([])
+
+    @pytest.mark.asyncio
+    async def test_sync_skips_wiping_non_empty_cache_on_empty_mongo(
+        self, config_service, mock_mongo_client, mock_config_repository
+    ):
+        """Empty Mongo response must not wipe a populated cache by default."""
+        mock_mongo_client.fetch_all_configs.return_value = []
+        mock_config_repository.stats.return_value = {
+            "projects_loaded": 3,
+            "cache_keys_total": 10,
+        }
+
+        await config_service.sync_from_remote()
+
+        mock_config_repository.delete_stale.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_sync_allows_wiping_cache_when_forced(
+        self, config_service, mock_mongo_client, mock_config_repository
+    ):
+        """allow_empty=True permits clearing a populated cache."""
+        mock_mongo_client.fetch_all_configs.return_value = []
+        mock_config_repository.stats.return_value = {
+            "projects_loaded": 3,
+            "cache_keys_total": 10,
+        }
+
+        await config_service.sync_from_remote(allow_empty=True)
+
+        mock_config_repository.delete_stale.assert_called_once_with([])
+
+    @pytest.mark.asyncio
+    async def test_create_existing_key_does_not_touch_mongo(
+        self, config_service, mock_mongo_client, mock_config_repository
+    ):
+        """Create on an existing cache key raises 409 without writing Mongo."""
+        mock_config_repository.get_value.return_value = "existing"
+
+        with pytest.raises(ConfigAlreadyExists):
+            await config_service.create_config("my-project", "api_key", "new")
+
+        mock_mongo_client.insert_config.assert_not_called()
+        mock_config_repository.create.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_create_existing_mongo_doc_does_not_touch_cache(
+        self, config_service, mock_mongo_client, mock_config_repository
+    ):
+        """If Mongo refuses the insert (already exists), cache is untouched."""
+        mock_config_repository.get_value.return_value = None
+        mock_mongo_client.insert_config.return_value = False
+
+        with pytest.raises(ConfigAlreadyExists):
+            await config_service.create_config("my-project", "api_key", "new")
+
+        mock_config_repository.create.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_update_missing_key_does_not_touch_mongo(
+        self, config_service, mock_mongo_client, mock_config_repository
+    ):
+        """Update on a missing cache key raises 404 without writing Mongo."""
+        mock_config_repository.get_value.return_value = None
+
+        with pytest.raises(ConfigNotFound):
+            await config_service.update_config("my-project", "api_key", "new")
+
+        mock_mongo_client.update_config.assert_not_called()
+        mock_config_repository.update.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_update_missing_mongo_doc_does_not_touch_cache(
+        self, config_service, mock_mongo_client, mock_config_repository
+    ):
+        """If Mongo has no matching doc, cache is not updated."""
+        mock_config_repository.get_value.return_value = "old"
+        mock_mongo_client.update_config.return_value = False
+
+        with pytest.raises(ConfigNotFound):
+            await config_service.update_config("my-project", "api_key", "new")
+
+        mock_config_repository.update.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_sync_from_remote_with_configs(
@@ -161,3 +250,33 @@ class TestConfigService:
             await config_service.delete_config("my-project", "api_key")
 
         mock_config_repository.delete.assert_not_called()
+
+class TestDeleteStale:
+    """Tests for ConfigRepository.delete_stale."""
+
+    @pytest.mark.asyncio
+    async def test_delete_stale_with_more_than_500_keys(self, monkeypatch):
+        """Only rows not in current_keys are deleted, across multiple batches."""
+        existing = [
+            {"id": i, "project": "p", "config_key": f"k{i}"}
+            for i in range(1600)
+        ]
+        current = [("p", f"k{i}") for i in range(600, 1600)]
+
+        all_qs = MagicMock()
+        all_qs.values = AsyncMock(return_value=existing)
+        filter_mock = MagicMock()
+        filter_mock.delete = AsyncMock()
+        filter_cls = MagicMock(return_value=filter_mock)
+        monkeypatch.setattr(ConfigModel, "all", MagicMock(return_value=all_qs))
+        monkeypatch.setattr(ConfigModel, "filter", filter_cls)
+
+        await ConfigRepository().delete_stale(current)
+
+        assert filter_mock.delete.await_count == 2
+        deleted_ids = [
+            call.kwargs["id__in"]
+            for call in filter_cls.call_args_list
+        ]
+        flat = [i for batch in deleted_ids for i in batch]
+        assert flat == list(range(600))
