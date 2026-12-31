@@ -6,6 +6,7 @@ export default {
     extend: {
       colors: {
         primary: { DEFAULT: "#6366F1", hover: "#4F46E5" },
+        secondary: "#20970B",
         neutral: "#9C9C9C",
         background: "#FAFAFA",
         surface: "#FFFFFF",
@@ -16,7 +17,14 @@ export default {
         error: "#EF4444",
       },
       fontFamily: {
-        sans: ["IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: [
+          "General Sans",
+          "DM Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
         mono: [
           "JetBrains Mono",
           "ui-monospace",
