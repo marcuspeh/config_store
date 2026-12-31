@@ -11,33 +11,32 @@ interface ButtonProps extends HTMLMotionProps<"button"> {
 }
 
 const variants: Record<Variant, string> = {
-  primary: "bg-blue-600 text-white border border-transparent hover:bg-blue-700 shadow-sm",
-  secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 shadow-sm",
-  danger: "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 shadow-sm",
-  ghost: "bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100",
+  primary:
+    "bg-primary text-surface border border-transparent hover:bg-primary-hover hover:shadow-button-primary",
+  secondary: "bg-transparent text-ink border border-border hover:bg-ink/[0.04]",
+  danger: "bg-transparent text-error border border-error hover:bg-error/10",
+  ghost: "bg-transparent text-ink-secondary hover:text-ink",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-7 px-3 text-xs",
-  md: "h-9 px-4 text-sm",
-  lg: "h-10 px-6 text-base",
+  sm: "h-8 px-3 text-small",
+  md: "h-[38px] px-4 text-small",
+  lg: "h-11 px-6 text-body",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", size = "md", ...props }, ref) => (
+  ({ className, variant = "primary", size = "md", disabled, ...props }, ref) => (
     <motion.button
       ref={ref}
-      // Skip the lift on small icon-only buttons in long rows: the 1%
-      // scale shifts the icon a couple of pixels and triggers a paint
-      // on every hover for every row.
-      whileHover={size === "sm" ? undefined : { scale: 1.01 }}
-      whileTap={size === "sm" ? undefined : { scale: 0.98 }}
+      whileHover={disabled ? undefined : { y: -1 }}
+      whileTap={disabled ? undefined : { scale: 0.98 }}
       className={cn(
-        "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center rounded-md font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/[0.12] disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         sizes[size],
         className,
       )}
+      disabled={disabled}
       {...props}
     />
   ),

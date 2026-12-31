@@ -48,7 +48,7 @@ export function Modal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-slate-900/50"
+            className="fixed inset-0 z-50 bg-ink/50"
           />
           {/* Centering uses a grid wrapper rather than
             `-translate-x-1/2 -translate-y-1/2` on the panel: framer-motion
@@ -66,20 +66,20 @@ export function Modal({
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
               className={cn(
-                "grid w-full max-w-lg gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-2xl will-change-transform",
+                "grid w-full max-w-lg gap-4 rounded-lg border border-border bg-surface p-6 shadow-lg will-change-transform",
                 className,
               )}
             >
-              <div className="flex flex-col space-y-1.5 sm:text-left">
-                <h2 className="flex items-center justify-between text-lg font-semibold leading-none tracking-tight text-slate-900">
+              <div className="flex flex-col">
+                <h2 className="flex items-center justify-between gap-4 font-display text-subhead font-bold text-ink">
                   {title}
                   <button
                     type="button"
                     onClick={onClose}
                     aria-label="Close"
-                    className="rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    className="rounded-md opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/[0.12]"
                   >
-                    <X className="h-4 w-4 text-slate-500 hover:text-slate-900" />
+                    <X className="h-4 w-4 text-ink-secondary hover:text-ink" />
                   </button>
                 </h2>
               </div>

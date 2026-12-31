@@ -1,13 +1,21 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap");
+@import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  .text-overline {
+    text-transform: uppercase;
+  }
+}
+
 body {
-  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  background-color: #FAFAFA;
+  color: #0A0A0A;
 }
 
 /* Slim scrollbars inside the workspace panels. */
@@ -16,12 +24,12 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #FAFAFA;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #E8E8EC;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9C9C9C;
 }

@@ -282,27 +282,23 @@ export function TccConfigPage(): ReactElement {
   const isEditing = modal === "edit";
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm md:flex-row">
-      <div className="absolute left-0 top-0 z-10 hidden h-full w-1 bg-gradient-to-b from-blue-500 to-indigo-500 md:block" />
-
+    <div className="relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface md:flex-row">
       {/* Sidebar — projects */}
-      <aside className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-slate-50 md:w-64 md:border-b-0 md:border-r">
-        <div className="flex items-center gap-2 p-5 text-slate-800">
-          <Settings2 className="h-5 w-5 text-indigo-600" aria-hidden="true" />
-          <h1 className="font-mono text-base font-semibold tracking-wider">
-            TCC CONFIG
-          </h1>
+      <aside className="flex w-full shrink-0 flex-col border-b border-border bg-background md:w-64 md:border-b-0 md:border-r">
+        <div className="flex items-center gap-2 p-5 text-ink">
+          <Settings2 className="h-5 w-5 text-ink-secondary" aria-hidden="true" />
+          <h1 className="font-display text-subhead font-bold">TCC CONFIG</h1>
         </div>
 
         <div className="flex-1 space-y-1 overflow-y-auto p-3">
           <div className="mb-3 flex items-center justify-between pl-2 pr-1">
-            <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+            <span className="text-overline font-medium text-ink-secondary">
               Projects
             </span>
             <button
               type="button"
               onClick={() => updateParams({ modal: "new-project" })}
-              className="rounded p-1 text-slate-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="rounded-md p-1 text-ink-secondary transition-colors hover:bg-primary/10 hover:text-primary focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/[0.12]"
               title="Add new project"
               aria-label="Add new project"
             >
@@ -311,14 +307,14 @@ export function TccConfigPage(): ReactElement {
           </div>
 
           {projects.isPending ? (
-            <p className="px-3 py-2 text-sm text-slate-400">Loading…</p>
+            <p className="px-3 py-2 text-small text-neutral">Loading…</p>
           ) : projects.isError ? (
             <ErrorBanner
               message={`Failed to load projects: ${extractErrorMessage(projects.error)}`}
               onRetry={() => void projects.refetch()}
             />
           ) : projectList.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-slate-400">
+            <p className="px-3 py-2 text-small text-neutral">
               No projects yet.
             </p>
           ) : (
@@ -329,18 +325,18 @@ export function TccConfigPage(): ReactElement {
                 onClick={() => updateParams({ project: p.project })}
                 aria-current={activeProject === p.project}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-all",
+                  "flex w-full items-center gap-3 rounded-md border px-4 py-3 text-left transition-all duration-200",
                   activeProject === p.project
-                    ? "border-blue-200 bg-blue-50 text-blue-700 shadow-sm"
-                    : "border-transparent text-slate-600 hover:bg-slate-200/50 hover:text-slate-900",
+                    ? "border-primary/20 bg-primary/10 text-primary"
+                    : "border-transparent text-ink-secondary hover:bg-ink/[0.04] hover:text-ink",
                 )}
               >
                 <Database className="h-4 w-4 opacity-70" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">
+                  <span className="block truncate text-small font-medium">
                     {p.project}
                   </span>
-                  <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-wide opacity-70">
+                  <span className="mt-1 block text-overline opacity-70">
                     {p.config_count} {p.config_count === 1 ? "config" : "configs"}
                   </span>
                 </span>
@@ -349,12 +345,12 @@ export function TccConfigPage(): ReactElement {
           )}
         </div>
 
-        <div className="border-t border-slate-200 p-3">
+        <div className="border-t border-border p-3">
           <div className="flex items-center justify-between gap-2">
             <span
               className={cn(
-                "flex items-center gap-1.5 text-xs",
-                health.isError ? "text-slate-400" : "text-slate-500",
+                "flex items-center gap-2 text-caption",
+                health.isError ? "text-neutral" : "text-ink-secondary",
               )}
               title={
                 health.lastUpdatedAt
@@ -363,7 +359,13 @@ export function TccConfigPage(): ReactElement {
               }
             >
               {health.isError || health.isStale ? (
-                <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                <AlertTriangle
+                  className={cn(
+                    "h-3 w-3",
+                    health.isError ? "text-error" : "text-warning",
+                  )}
+                  aria-hidden="true"
+                />
               ) : null}
               {health.isError
                 ? "Offline"
@@ -389,8 +391,8 @@ export function TccConfigPage(): ReactElement {
       </aside>
 
       {/* Main content — config list */}
-      <section className="flex min-h-0 flex-1 flex-col bg-white">
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
+      <section className="flex min-h-0 flex-1 flex-col bg-surface">
+        <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
           <div className="max-w-md flex-1">
             <Input
               icon={<Search className="h-4 w-4" aria-hidden="true" />}
@@ -414,13 +416,13 @@ export function TccConfigPage(): ReactElement {
           <Button
             onClick={openAdd}
             disabled={!activeProject}
-            className="flex-shrink-0 gap-2 shadow-sm"
+            className="flex-shrink-0 gap-2"
           >
             <Plus className="h-4 w-4" aria-hidden="true" /> Add Config
           </Button>
         </div>
 
-        <div className="flex-1 overflow-auto bg-slate-50/50 p-6">
+        <div className="flex-1 overflow-auto bg-background p-6">
           {configs.isError ? (
             <ErrorBanner
               message={`Failed to load configs: ${extractErrorMessage(configs.error)}`}
@@ -429,52 +431,50 @@ export function TccConfigPage(): ReactElement {
           ) : null}
 
           {configs.isPending ? (
-            <ul className="space-y-3" role="status" aria-label="Loading configs">
+            <ul className="space-y-5" role="status" aria-label="Loading configs">
               {Array.from({ length: 6 }).map((_, i) => (
                 <li
                   key={i}
-                  className="h-[86px] animate-pulse rounded-lg border border-slate-200 bg-white"
+                  className="h-[88px] animate-pulse rounded-xl border border-border bg-surface"
                 />
               ))}
             </ul>
           ) : displayed.length === 0 ? (
-            <div className="mx-auto mt-10 max-w-lg rounded-xl border-2 border-dashed border-slate-200 bg-white px-6 py-20 text-center text-slate-500">
-              <Server className="mx-auto mb-4 h-12 w-12 text-slate-300" aria-hidden="true" />
-              <p className="text-lg font-medium text-slate-700">
+            <div className="mx-auto mt-10 max-w-lg rounded-xl border border-dashed border-border bg-surface px-6 py-20 text-center text-ink-secondary">
+              <Server className="mx-auto mb-4 h-12 w-12 text-neutral" aria-hidden="true" />
+              <p className="font-display text-subhead font-bold text-ink">
                 {query ? "No matching configs" : "No configurations found"}
               </p>
-              <p className="mb-6 mt-1 text-sm">
+              <p className="mb-6 mt-2 text-body">
                 {query
                   ? "Try a different key or value."
                   : "Add the first config to this project to get started."}
               </p>
-              <Button onClick={openAdd} className="gap-2 shadow-sm">
+              <Button variant="secondary" onClick={openAdd} className="gap-2">
                 <Plus className="h-4 w-4" aria-hidden="true" /> Add Config
               </Button>
             </div>
           ) : (
             <div className="space-y-6 pb-8">
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-5">
                 {displayed.map((config) => (
                   <li
                     key={config.config_key}
-                    className="group relative flex flex-col gap-4 overflow-hidden rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-300 md:flex-row md:items-start"
+                    className="group relative flex flex-col gap-4 overflow-hidden rounded-xl border border-border bg-surface p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card md:flex-row md:items-start"
                   >
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-transparent transition-colors group-hover:bg-indigo-500" />
-
                     <div className="min-w-0 md:w-1/3 md:flex-none md:min-w-[200px]">
                       <button
                         type="button"
                         onClick={() => openEdit(config.config_key)}
-                        className="break-all text-left font-mono text-sm font-bold text-slate-800 hover:text-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                        className="break-all rounded text-left font-mono text-small font-normal text-ink hover:text-primary focus:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/[0.12]"
                       >
                         {config.config_key}
                       </button>
                     </div>
 
                     <div className="flex min-w-0 flex-1 items-start gap-2">
-                      <div className="min-w-0 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 shadow-inner">
-                        <div className="max-h-32 overflow-y-auto break-all font-mono text-xs leading-relaxed text-slate-700">
+                      <div className="min-w-0 flex-1 rounded border border-border bg-background px-3 py-2">
+                        <div className="max-h-32 overflow-y-auto break-all font-mono text-caption leading-relaxed text-ink">
                           {config.value}
                         </div>
                       </div>
@@ -492,7 +492,6 @@ export function TccConfigPage(): ReactElement {
                 <div className="flex justify-center pt-2">
                   <Button
                     variant="secondary"
-                    className="rounded-full shadow-sm"
                     onClick={() =>
                       updateParams({ limit: String(limit + PAGE_SIZE) })
                     }
@@ -516,7 +515,7 @@ export function TccConfigPage(): ReactElement {
           {formError ? (
             <p
               role="alert"
-              className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              className="rounded-md border border-error/30 bg-error/10 px-3 py-2 text-small text-error"
             >
               {formError}
             </p>
@@ -525,12 +524,12 @@ export function TccConfigPage(): ReactElement {
             <div className="flex items-baseline justify-between gap-2">
               <label
                 htmlFor="config-key"
-                className="text-xs font-semibold uppercase tracking-wider text-slate-500"
+                className="text-overline font-medium text-ink-secondary"
               >
                 Key
               </label>
               {isEditing ? (
-                <span className="text-xs text-slate-400">
+                <span className="text-caption text-neutral">
                   Key cannot be changed
                 </span>
               ) : null}
@@ -548,7 +547,7 @@ export function TccConfigPage(): ReactElement {
           <div className="space-y-2">
             <label
               htmlFor="config-value"
-              className="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              className="text-overline font-medium text-ink-secondary"
             >
               Value
             </label>
@@ -562,7 +561,7 @@ export function TccConfigPage(): ReactElement {
             />
           </div>
         </div>
-        <div className="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-4">
+        <div className="mt-4 flex justify-end gap-3 border-t border-border pt-4">
           <Button variant="ghost" onClick={closeModal}>
             Cancel
           </Button>
@@ -590,18 +589,18 @@ export function TccConfigPage(): ReactElement {
           {formError ? (
             <p
               role="alert"
-              className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              className="rounded-md border border-error/30 bg-error/10 px-3 py-2 text-small text-error"
             >
               {formError}
             </p>
           ) : null}
-          <div className="flex gap-3 rounded-lg border border-indigo-100 bg-indigo-50 p-3 text-sm text-indigo-800">
-            <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-indigo-600" aria-hidden="true" />
+          <div className="flex gap-3 rounded-lg border border-border bg-background p-3 text-body text-ink">
+            <Info className="mt-1 h-5 w-5 flex-shrink-0 text-ink-secondary" aria-hidden="true" />
             <div>
               <p className="mb-1 font-medium">Projects are implicit namespaces.</p>
               <p className="leading-relaxed opacity-90">
                 Configs are stored as{" "}
-                <code className="rounded bg-white/60 px-1 py-0.5 font-mono text-xs">
+                <code className="rounded bg-surface px-1 font-mono text-caption">
                   project-key = value
                 </code>
                 , so a project exists once it has at least one config. Define
@@ -613,7 +612,7 @@ export function TccConfigPage(): ReactElement {
           <div className="space-y-2 pt-2">
             <label
               htmlFor="project-name"
-              className="text-xs font-semibold uppercase tracking-wider text-slate-500"
+              className="text-overline font-medium text-ink-secondary"
             >
               Project Name
             </label>
@@ -627,11 +626,11 @@ export function TccConfigPage(): ReactElement {
             />
           </div>
 
-          <div className="mt-2 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+          <div className="mt-2 grid grid-cols-2 gap-4 border-t border-border pt-4">
             <div className="col-span-2 space-y-2">
               <label
                 htmlFor="project-first-key"
-                className="text-xs font-semibold uppercase tracking-wider text-slate-500"
+                className="text-overline font-medium text-ink-secondary"
               >
                 First Config Key
               </label>
@@ -648,13 +647,13 @@ export function TccConfigPage(): ReactElement {
             <div className="col-span-2 space-y-2">
               <label
                 htmlFor="project-first-value"
-                className="text-xs font-semibold uppercase tracking-wider text-slate-500"
+                className="text-overline font-medium text-ink-secondary"
               >
                 Value
               </label>
               <Textarea
                 id="project-first-value"
-                className="min-h-[90px] font-mono"
+                className="min-h-[88px] font-mono"
                 value={newProject.value}
                 onChange={(e) =>
                   setNewProject({ ...newProject, value: e.target.value })
@@ -665,7 +664,7 @@ export function TccConfigPage(): ReactElement {
             </div>
           </div>
         </div>
-        <div className="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-4">
+        <div className="mt-4 flex justify-end gap-3 border-t border-border pt-4">
           <Button variant="ghost" onClick={closeModal}>
             Cancel
           </Button>
@@ -689,22 +688,22 @@ export function TccConfigPage(): ReactElement {
           {formError ? (
             <p
               role="alert"
-              className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+              className="rounded-md border border-error/30 bg-error/10 px-3 py-2 text-small text-error"
             >
               {formError}
             </p>
           ) : null}
-          <p className="text-slate-600">
+          <p className="text-body text-ink-secondary">
             Delete{" "}
-            <span className="font-mono font-medium text-slate-900">
+            <span className="font-mono text-ink">
               {configId}
             </span>{" "}
             from{" "}
-            <span className="font-mono">{activeProject}</span>? This cannot be
+            <span className="font-mono text-ink">{activeProject}</span>? This cannot be
             undone and might affect the running application.
           </p>
         </div>
-        <div className="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-4">
+        <div className="mt-4 flex justify-end gap-3 border-t border-border pt-4">
           <Button variant="secondary" onClick={closeModal}>
             Cancel
           </Button>
@@ -738,7 +737,7 @@ function RowActions({
         variant="ghost"
         onClick={() => onEdit(configKey)}
         aria-label={`Edit ${configKey}`}
-        className="h-8 w-8 rounded-md border border-slate-200 bg-white p-0 text-slate-500 hover:border-indigo-200 hover:text-indigo-600 md:border-transparent md:bg-transparent"
+        className="h-8 w-8 rounded-md border border-border bg-surface p-0 text-ink-secondary hover:border-primary/30 hover:text-primary md:border-transparent md:bg-transparent"
       >
         <Edit2 className="h-4 w-4" aria-hidden="true" />
       </Button>
@@ -747,7 +746,7 @@ function RowActions({
         variant="ghost"
         onClick={() => onDelete(configKey)}
         aria-label={`Delete ${configKey}`}
-        className="h-8 w-8 rounded-md border border-slate-200 bg-white p-0 text-slate-500 hover:border-red-200 hover:text-red-600 md:border-transparent md:bg-transparent"
+        className="h-8 w-8 rounded-md border border-border bg-surface p-0 text-ink-secondary hover:border-error/30 hover:text-error md:border-transparent md:bg-transparent"
       >
         <Trash2 className="h-4 w-4" aria-hidden="true" />
       </Button>
