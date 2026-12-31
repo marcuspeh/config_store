@@ -16,14 +16,7 @@ export default {
         error: "#EF4444",
       },
       fontFamily: {
-        display: [
-          "General Sans",
-          "DM Sans",
-          "ui-sans-serif",
-          "system-ui",
-          "sans-serif",
-        ],
-        sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["IBM Plex Sans", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: [
           "JetBrains Mono",
           "ui-monospace",

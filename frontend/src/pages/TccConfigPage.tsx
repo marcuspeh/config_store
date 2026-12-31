@@ -287,7 +287,7 @@ export function TccConfigPage(): ReactElement {
       <aside className="flex w-full shrink-0 flex-col border-b border-border bg-background md:w-64 md:border-b-0 md:border-r">
         <div className="flex items-center gap-2 p-5 text-ink">
           <Settings2 className="h-5 w-5 text-ink-secondary" aria-hidden="true" />
-          <h1 className="font-display text-subhead font-bold">TCC CONFIG</h1>
+          <h1 className="text-subhead font-bold">TCC CONFIG</h1>
         </div>
 
         <div className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -442,7 +442,7 @@ export function TccConfigPage(): ReactElement {
           ) : displayed.length === 0 ? (
             <div className="mx-auto mt-10 max-w-lg rounded-xl border border-dashed border-border bg-surface px-6 py-20 text-center text-ink-secondary">
               <Server className="mx-auto mb-4 h-12 w-12 text-neutral" aria-hidden="true" />
-              <p className="font-display text-subhead font-bold text-ink">
+              <p className="text-subhead font-bold text-ink">
                 {query ? "No matching configs" : "No configurations found"}
               </p>
               <p className="mb-6 mt-2 text-body">

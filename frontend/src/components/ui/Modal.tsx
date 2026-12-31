@@ -71,7 +71,7 @@ export function Modal({
               )}
             >
               <div className="flex flex-col">
-                <h2 className="flex items-center justify-between gap-4 font-display text-subhead font-bold text-ink">
+                <h2 className="flex items-center justify-between gap-4 text-subhead font-bold text-ink">
                   {title}
                   <button
                     type="button"
