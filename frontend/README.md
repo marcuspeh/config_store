@@ -52,7 +52,7 @@ container with hostname `config_store` on the shared `infra-net`
 network):
 
 ```bash
-docker compose up -d --build   # serves on :3000
+docker compose up -d --build config_store_frontend   # serves on :5173
 ```
 
 **Option B — backend running directly on the host.** The in-container
@@ -61,7 +61,7 @@ resolves to the host from inside any container.
 
 ```bash
 BACKEND_UPSTREAM=http://host.docker.internal:6002/ \
-  docker compose up -d --build
+  docker compose up -d --build config_store_frontend
 ```
 
 `host.docker.internal` works out of the box on Docker Desktop and on

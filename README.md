@@ -19,7 +19,8 @@ MongoDB (Remote) ──sync──> MySQL (Local Cache) ──read──> API ─
 
 ```
 config_store/
-├── backend/        # FastAPI service (its own Dockerfile + docker-compose.yml)
+├── docker-compose.yml  # Full stack: backend + frontend
+├── backend/        # FastAPI service (Dockerfile)
 ├── frontend/       # Next.js admin UI (placeholder)
 ├── sdk/            # Python + Go client SDKs
 ├── docs/           # Architecture & API docs
@@ -40,9 +41,8 @@ config_store/
 ### Backend
 
 ```bash
-cd backend
-cp .env.example .env       # then edit
-docker compose up --build  # starts backend on :6002
+cp .env.example .env                     # then edit (run from the repo root)
+docker compose up --build config_store   # starts backend on :6002
 ```
 
 Or without Docker:
@@ -67,7 +67,9 @@ See [`sdk/python/README.md`](sdk/python/README.md) and [`sdk/go/README.md`](sdk/
 
 ## Configuration
 
-Copy `backend/.env.example` to `backend/.env` and configure:
+For Docker Compose, copy `.env.example` to `.env` in the repo root. For local
+(non-Docker) development, copy `backend/.env.example` to `backend/.env`.
+Configure:
 
 | Variable | Description | Default |
 |----------|-------------|---------|

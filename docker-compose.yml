@@ -1,0 +1,95 @@
+# Combined compose file for the config_store stack (backend + frontend).
+# Run from the repo root:
+#   docker compose up -d --build
+#
+# - Builds the backend and frontend images.
+# - Backend source is bind-mounted (./backend -> /app); restart the container
+#   to pick up edits.
+# - Requires external MongoDB and MySQL instances, and the external docker
+#   networks `infra-net`, `app-net`, `trading-net`.
+# - Interpolated variables are read from `.env` in this directory; copy
+#   `.env.example` to `.env` and fill in the values.
+#
+# Services:
+#   config_store          backend API, reachable on the docker networks at
+#                         config_store:6002 (not published to the host)
+#   config_store_frontend admin UI, published on host port 5173
+#
+# The browser talks to a single origin (:5173); the bundled nginx
+# reverse-proxies /api/* to the backend address given by $BACKEND_UPSTREAM
+# (default: the docker-network hostname `config_store`).
+
+services:
+  config_store:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    image: config_store:latest
+    container_name: config_store
+    restart: unless-stopped
+    working_dir: /app
+
+    environment:
+      CONFIG_STORE_PORT: "6002"
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB: ${MONGO_DB}
+      MONGO_COLLECTION: ${MONGO_COLLECTION}
+      MYSQL_HOST: ${MYSQL_HOST}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      SYNC_INTERVAL: ${SYNC_INTERVAL}
+      # Logging SDK (logging_system). The brokers host is reachable
+      # via the shared `infra-net` docker network.
+      LOG_KAFKA_BROKERS: ${LOG_KAFKA_BROKERS:-logging-kafka:9092}
+      LOG_TOPIC: ${LOG_TOPIC:-logs}
+      LOG_PROJECT: ${LOG_PROJECT:-config-store}
+      LOG_ASYNC_CAPACITY: ${LOG_ASYNC_CAPACITY:-4096}
+      LOG_FLUSH_INTERVAL: ${LOG_FLUSH_INTERVAL:-1.0}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+    volumes:
+      - ./backend:/app
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:6002/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    networks:
+      - infra-net
+      - app-net
+      - trading-net
+
+  config_store_frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Relative path: requests go to /api/health, the proxy in
+        # nginx.conf forwards them to the backend.
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    image: config_store_frontend:latest
+    container_name: config_store_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    environment:
+      # Backend address inside the container. Defaults to the docker-
+      # network hostname; override to host.docker.internal when the
+      # backend runs on the host directly.
+      BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://config_store:6002/}
+    networks:
+      - infra-net
+
+networks:
+  infra-net:
+    external: true
+  app-net:
+    external: true
+  trading-net:
+    external: true

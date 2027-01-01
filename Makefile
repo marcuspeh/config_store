@@ -10,7 +10,7 @@ help:
 	@echo "  clean         - Remove build/cache artifacts"
 
 dev-backend:
-	cd backend && docker compose up
+	docker compose up config_store
 
 dev-frontend:
 	cd frontend && pnpm dev
