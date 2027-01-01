@@ -32,7 +32,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       SYNC_INTERVAL: ${SYNC_INTERVAL}
       # Logging SDK (logging_system). The brokers host is reachable
-      # via the shared `logging-net` docker network.
+      # via the shared `infra-net` docker network.
       LOG_KAFKA_BROKERS: ${LOG_KAFKA_BROKERS:-logging-kafka:9092}
       LOG_TOPIC: ${LOG_TOPIC:-logs}
       LOG_PROJECT: ${LOG_PROJECT:-config-store}
@@ -51,20 +51,14 @@ services:
       start_period: 10s
 
     networks:
-      - config-store-net
-      - spending-tracker-net
-      - algo01-net
-      - algo02-net
-      - logging-net
+      - infra-net
+      - app-net
+      - trading-net
 
 networks:
-  logging-net:
+  infra-net:
     external: true
-  config-store-net:
+  app-net:
     external: true
-  spending-tracker-net:
-    external: true
-  algo01-net:
-    external: true
-  algo02-net:
+  trading-net:
     external: true

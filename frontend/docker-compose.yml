@@ -8,7 +8,7 @@
 # Run from frontend/:
 #
 #   # Option A — full stack in docker (backend also running in a
-#   # container with hostname `config_store` on the config-store-net
+#   # container with hostname `config_store` on the infra-net
 #   # network):
 #   docker compose up -d --build
 #
@@ -41,8 +41,8 @@ services:
       # backend runs on the host directly.
       BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://config_store:6002/}
     networks:
-      - config-store-net
+      - infra-net
 
 networks:
-  config-store-net:
+  infra-net:
     external: true

@@ -48,7 +48,7 @@ to a backend address supplied at container start via the
 substituted by `envsubst`).
 
 **Option A — full stack in docker** (backend also running in a
-container with hostname `config_store` on the shared `config-store-net`
+container with hostname `config_store` on the shared `infra-net`
 network):
 
 ```bash
