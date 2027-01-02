@@ -204,8 +204,13 @@ class ClientWatcher(Generic[ConfigT, ClientT]):
                     logger.warning("config key %s/%s not found: %s", self._client._project, self._key, e)
                 except ConfigStoreError as e:
                     logger.warning("failed to watch %s/%s: %s", self._client._project, self._key, e)
-                except Exception:  # noqa: BLE001
-                    logger.exception("unexpected error in ClientWatcher for %s/%s", self._client._project, self._key)
+                except Exception as e:  # noqa: BLE001
+                    logger.exception(
+                        "unexpected error in ClientWatcher for %s/%s: %s",
+                        self._client._project,
+                        self._key,
+                        e,
+                    )
         except asyncio.CancelledError:
             raise
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from dataclasses import dataclass
 from typing import Any, Iterator, List
 
@@ -301,3 +302,40 @@ async def test_watcher_does_not_crash_on_unparseable_value() -> None:
 
     assert isinstance(watcher.get(), FakeService)
     await watcher.aclose()
+
+
+@pytest.mark.asyncio
+async def test_watcher_logs_exception_message_for_unexpected_errors(caplog) -> None:
+    """The generic error log must include the underlying exception text,
+    not just a generic 'unexpected error' message."""
+    state = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        state["n"] += 1
+        if state["n"] == 1:
+            return httpx.Response(200, json={"value": json.dumps({"url": "https://a"})})
+        raise RuntimeError("Request URL is missing an 'http://' or 'https://' protocol.")
+
+    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    client = ConfigClient("proj", http_client=http, cache_ttl=0.01)
+
+    async def init(_http: ConfigClient, cfg: FakeCfg) -> FakeService:
+        return FakeService(cfg)
+
+    with caplog.at_level(logging.ERROR):
+        watcher = await ClientWatcher.new(
+            FakeCfg,
+            init,  # type: ignore[arg-type]
+            client=client,
+            key="svc",
+            poll_interval=0.05,
+        )
+        await asyncio.sleep(0.2)
+        await watcher.aclose()
+
+    errors = [
+        r for r in caplog.records
+        if r.levelno == logging.ERROR and "unexpected error in ClientWatcher" in r.getMessage()
+    ]
+    assert errors
+    assert "Request URL is missing an 'http://' or 'https://' protocol." in errors[0].getMessage()
